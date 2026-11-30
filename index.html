@@ -185,4 +185,17 @@ cueBox.className='cue-list';cueButtons.forEach((b,i)=>{let label=cueList[i][0].s
 const previousGoCue=goCue;goCue=function(i){previousGoCue(i);document.querySelector('#cueCount').textContent=`Cue ${String(i+1).padStart(2,'0')} of ${cueList.length}`;document.querySelector('#cueStage').textContent=['Act I','Act II','Act III','Final moments'][cueList[i][2]];document.querySelector('#progressFill').style.width=((i+1)/cueList.length*100)+'%';document.querySelector('#prevCue').disabled=i===0;document.querySelector('#nextCue').disabled=i===cueList.length-1;let b=cueButtons[i];if(!root.classList.contains('presentation')){let r=b.getBoundingClientRect(),p=cueBox.getBoundingClientRect();if(r.top<p.top||r.bottom>p.bottom)cueBox.scrollTop+=r.top-p.top-cueBox.clientHeight*.35;}};
 let pButton=document.querySelector('#present');let presentNav=document.createElement('div');presentNav.className='presentation-nav';presentNav.innerHTML='<button aria-label="Previous cue">←</button><span class="p-step">Cue navigation</span><button aria-label="Next cue">→</button>';pButton.before(presentNav);presentNav.firstElementChild.onclick=()=>goCue(Math.max(0,+lightMode-1));presentNav.lastElementChild.onclick=()=>goCue(Math.min(cueList.length-1,+lightMode+1));pButton.onclick=()=>{root.classList.toggle('presentation');pButton.textContent=root.classList.contains('presentation')?'↙  Exit presentation':'⛶  Presentation';requestAnimationFrame(draw)};document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();goCue(Math.min(cueList.length-1,+lightMode+1))}if(e.key==='ArrowLeft'){e.preventDefault();goCue(Math.max(0,+lightMode-1))}if(e.key==='Escape'&&root.classList.contains('presentation'))pButton.click()});
 const labelClick=controlsExisting.labels.onclick;controlsExisting.labels.onclick=e=>{labelClick(e);controlsExisting.labels.textContent=labels?'Labels on':'Labels';controlsExisting.labels.classList.toggle('active',labels)};goCue(+lightMode);requestAnimationFrame(draw);
+</script>
+<style>
+/* Explicit placement: never depend on DOM auto-placement for these columns. */
+body.studio{grid-template-areas:"header header" "model cues";grid-template-columns:minmax(0,1fr) clamp(290px,24vw,360px)}
+body.studio .studio-header{grid-area:header}
+body.studio main{grid-area:model;width:100%;min-width:0;max-width:100%;order:1}
+body.studio aside{grid-area:cues;width:100%;min-width:0;max-width:100%;order:2}
+body.studio.presentation{grid-template-areas:"header" "model";grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){body.studio{display:flex;flex-direction:column;grid-template-areas:none}body.studio .studio-header{order:0}body.studio main{order:1}body.studio aside{order:2}}
+</style>
+<script>
+// Place the model before the cue sheet in DOM as well as in CSS, including on mobile.
+header.after(main);cueBox.scrollTop=0;requestAnimationFrame(()=>{cueBox.scrollTop=0;goCue(+lightMode);draw()});
 </script></body></html>
