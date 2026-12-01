@@ -261,4 +261,27 @@ hallDoor=function(){const z=3.66,x0=-.48,x1=.60;wallZ(z,-5.8,x0);wallZ(z,x1,3.22
 photo=function(x,y,z,w,h){if(act===3)return;let xx=x< -1.5?-2.37:-1.84,yy=.91;B(xx,yy,3.20,w,h,.055,'#533b2b');B(xx+.035,yy+.035,3.188,w-.07,h-.07,.018,'#cfbf9f');B(xx+.075,yy+.075,3.176,w-.15,h-.15,.012,'#8c7966');orb(xx+w*.5,yy+h*.61,3.163,w*.14,h*.14,.014,'#554b42');roundBox(xx+w*.25,yy+h*.19,3.162,w*.5,h*.25,.02,'#66584a',.009)};
 const alreadyFramedScene=scene;scene=function(){alreadyFramedScene();/* Clear wall-mounted tile patches which would otherwise hang below the window. */const tileColors=new Set([shade('#c2bca8',.8),shade('#c2bca8',1),shade('#c2bca8',.68),shade('#c2bca8',1.14),shade('#c2bca8',.88),shade('#c2bca8',.72),shade('#a8aa96',.8),shade('#a8aa96',1),shade('#a8aa96',.68),shade('#a8aa96',1.14),shade('#a8aa96',.88),shade('#a8aa96',.72)]);for(let i=faces.length-1;i>=0;i--){let f=faces[i];if(tileColors.has(f.c)&&f.v.every(v=>v[2]>3.62&&v[2]<3.67&&v[1]>.40&&v[1]<.85))faces.splice(i,1);/* Retract the gauze except when the Act III reveal uses it. */else if(+lightMode!==10&&+lightMode!==11&&f.c==='rgb(17,18,19)'&&f.v.every(v=>Math.abs(v[2]+3.74)<.001))faces.splice(i,1)};};
 document.querySelector('.view-id').textContent='SURROUND STAGE / OPEN FRAMES';document.querySelector('.location').innerHTML='Chicago, South Side<br><span>Early 1950s · Surround stage</span>';document.querySelector('#front').textContent='View A';document.querySelector('#front').title='One audience-side view';const viewB=document.createElement('button');viewB.textContent='View B';viewB.title='View from opposite audience side';document.querySelector('#front').after(viewB);viewB.onclick=()=>{yaw=Math.PI+.12;pitch=.57;zoom=1;draw()};draw();
+</script>
+<script>
+// Four raked seating banks around the playing area, with central access aisles.
+let audienceVisible=true;const sceneWithoutAudience=scene;
+function seatingBank(originX,originZ,angle,length){
+ const start=faces.length,cos=Math.cos(angle),sin=Math.sin(angle),aisle=1.12;
+ for(let side of [-1,1]){let low=side<0?-length/2:aisle/2,high=side<0?-aisle/2:length/2,span=high-low;
+  for(let row=0;row<3;row++){let z=row*.82,h=.14+row*.30;
+   B(low,-.24,z,span,h+.24,.82,'#50433b');B(low,h,z,span,.047,.82,'#75634f');B(low,h+.035,z,span,.025,.045,'#a79272');
+   const seats=Math.floor(span/.66);for(let i=0;i<seats;i++){let x=low+(span-seats*.66)/2+i*.66+.09;roundBox(x,h+.10,z+.18,.48,.12,.43,'#575b5a',.035);roundBox(x,h+.19,z+.56,.48,.40,.085,'#666b62',.025);for(let xx of [x+.035,x+.42])B(xx,h+.04,z+.22,.035,.12,.34,'#353a38');}
+  }
+ }
+ // Stair treads in the central access aisle join the raised seating rows.
+ for(let row=0;row<3;row++){let h=.14+row*.30;B(-aisle/2,-.24,row*.82,aisle,h+.24,.82,'#4e4640');B(-aisle/2,h,row*.82,aisle,.047,.82,'#95816a');B(-aisle/2,h+.047,row*.82,aisle,.018,.055,'#c6ae88')}
+ for(let i=start;i<faces.length;i++){let f=faces[i];f.v=f.v.map(([x,y,z])=>[originX+x*cos-z*sin,y,originZ+x*sin+z*cos]);}
+}
+scene=function(){sceneWithoutAudience();if(!audienceVisible)return;seatingBank(0,4.82,0,12.5);seatingBank(0,-8.05,Math.PI,12.5);seatingBank(6.86,-1.7,-Math.PI/2,11.3);seatingBank(-6.86,-1.7,Math.PI/2,11.3);tag('Tiered audience seating',0,1.67,6.35);};
+const seatsButton=document.createElement('button');seatsButton.textContent='Seating';seatsButton.title='Show or hide tiered audience seating';seatsButton.classList.add('active');actions.append(seatsButton);
+function venueCamera(){yaw=.28;pitch=.84;zoom=audienceVisible?.61:1;draw()}
+seatsButton.onclick=()=>{audienceVisible=!audienceVisible;seatsButton.classList.toggle('active',audienceVisible);venueCamera()};
+document.querySelector('#reset').onclick=venueCamera;document.querySelector('#plan').onclick=()=>{yaw=0;pitch=1.55;zoom=audienceVisible?.56:.90;draw()};
+document.querySelector('#front').onclick=()=>{yaw=.12;pitch=audienceVisible?.80:.57;zoom=audienceVisible?.61:1;draw()};viewB.onclick=()=>{yaw=Math.PI+.12;pitch=audienceVisible?.80:.57;zoom=audienceVisible?.61:1;draw()};
+document.querySelector('.view-id').textContent='SURROUND STAGE / TIERED SEATING';venueCamera();
 </script></body></html>
